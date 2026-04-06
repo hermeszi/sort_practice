@@ -135,7 +135,38 @@ static int binary_search(int arr[], int target, int n)
     return -1;
 }
 
-//static void binary_insertion_sort(int arr[], int n)
+static int lower_bound(int arr[], int n, int target)
+{
+    int low = 0;
+    int high = n; // high is set to n instead of n-1 to allow for the case where target is greater than all elements in the array
+
+    while (low < high) // loop until low is no longer less than high
+    {
+        int mid = low + (high - low) / 2; // calculate the middle index to avoid potential overflow 
+        if (arr[mid] < target)  // if the middle element is less than the target, we need to search in the right half of the array
+            low = mid + 1; // if the middle element is less than the target, we need to search in the right half of the array (excluding mid)
+        else
+            high = mid; // if the middle element is greater than or equal to the target, we need to search in the left half of the array (including mid)
+    }
+    return low;// low is the index of the first element that is greater than or equal to the target, or n if all elements are less than the target
+}
+
+static void binary_insertion_sort(int arr[], int n)
+{
+    for (int i = 1; i < n; ++i) // start at 1 since the first element is considered sorted
+    {
+        int temp_key = arr[i]; // the current element to be compared
+        int last_sorted_idx = i - 1; // index of the last element in the sorted portion
+
+        // find the position where temp_key should be inserted in the sorted portion using binary search
+        int insert_pos = lower_bound(arr, last_sorted_idx + 1, temp_key);
+        // shift elements to the right to make space for temp_key
+        for (int j = last_sorted_idx; j >= insert_pos; --j)
+        {            arr[j + 1] = arr[j];
+        }
+        arr[insert_pos] = temp_key; // place temp_key in its correct position
+    }
+}
 
 int main()
 {
@@ -149,7 +180,7 @@ int main()
         {
             std::cout << arr[i] << " ";
         }
-        merge_sort(arr, n);
+        binary_insertion_sort(arr, n);
         std::cout << "\nSorted array: ";
         for (int i = 0; i < n; ++i)
         {
